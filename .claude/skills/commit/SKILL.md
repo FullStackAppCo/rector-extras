@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Commit staged or working-tree changes as atomic commits with terse single-line messages ending in a GitHub issue number when there is an associated issue. Use whenever the user asks to commit work.
+description: Commit staged or working-tree changes as atomic commits with terse single-line messages ending in an issue number when there is an associated issue. Use whenever the user asks to commit work.
 ---
 
 # Commit
@@ -11,7 +11,7 @@ Create git commits following this project's conventions.
 
 1. **Atomic commits** — each commit contains one logical change only. If the working tree holds unrelated changes, split them into separate commits, staging each group of related files (or hunks via `git add -p`) individually.
 2. **Terse messages** — one short sentence in sentence case, past tense (e.g. `Added qa checks`). No descriptive body or bullet points — an atomic commit is self-explanatory. The `Co-Authored-By: Claude` trailer is kept.
-3. **GitHub issue number at the end** — every message ends with the issue reference, e.g.:
+3. **Issue number at the end** — every message ends with the issue reference, e.g.:
 
    ```
    Added qa checks #8
