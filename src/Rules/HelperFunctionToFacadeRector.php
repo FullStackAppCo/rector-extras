@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FullStackAppCo\RectorExtras\Rules;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
@@ -18,8 +19,8 @@ use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 
 /**
  * Converts Laravel's global helper functions to their equivalent static calls,
- * e.g. `config('app.name')` becomes `Config::get('app.name')` and `collect($items)`
- * becomes `Collection::make($items)`.
+ * e.g. `config('app.name')` becomes `Config::get('app.name')`, `collect($items)`
+ * becomes `Collection::make($items)` and `now()` becomes `Carbon::now()`.
  */
 class HelperFunctionToFacadeRector extends AbstractRector
 {
@@ -64,9 +65,18 @@ class HelperFunctionToFacadeRector extends AbstractRector
         'view' => ['View', 'make'],
     ];
 
-    protected const string FACADE_NAMESPACE = 'Illuminate\Support\Facades\\';
+    /**
+     * Helpers with no facade; they map to a static call on a concrete class
+     * and, unlike the facade helpers, convert even when called with no arguments.
+     *
+     * @var array<string, array{0: class-string, 1: string}>
+     */
+    protected const array NON_FACADE = [
+        'collect' => [Collection::class, 'make'],
+        'now' => [Carbon::class, 'now'],
+    ];
 
-    protected const string COLLECTION_CLASS = Collection::class;
+    protected const string FACADE_NAMESPACE = 'Illuminate\Support\Facades\\';
 
     public function getRuleDefinition(): RuleDefinition
     {
@@ -78,11 +88,13 @@ class HelperFunctionToFacadeRector extends AbstractRector
 $name = config('app.name');
 $user = auth()->user();
 $items = collect([1, 2, 3]);
+$time = now();
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
 $name = Config::get('app.name');
 $user = Auth::user();
 $items = Collection::make([1, 2, 3]);
+$time = Carbon::now();
 CODE_SAMPLE,
                 ),
             ],
@@ -149,12 +161,10 @@ CODE_SAMPLE,
             return null;
         }
 
-        // collect() has no facade; it maps to Collection::make() and, unlike
-        // the helpers below, converts even when called with no arguments.
-        if ($name === 'collect') {
+        if (isset(self::NON_FACADE[$name])) {
             return new StaticCall(
-                new FullyQualified(self::COLLECTION_CLASS),
-                new Identifier('make'),
+                new FullyQualified(self::NON_FACADE[$name][0]),
+                new Identifier(self::NON_FACADE[$name][1]),
                 $funcCall->args,
             );
         }

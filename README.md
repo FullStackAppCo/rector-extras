@@ -41,7 +41,7 @@ return RectorConfig::configure()
 
 ## Rules
 
-- `HelperFunctionToFacadeRector` — converts Laravel's global helper functions to their equivalent static calls, e.g. `config('app.name')` becomes `Config::get('app.name')` and `collect($items)` becomes `Collection::make($items)`.
+- `HelperFunctionToFacadeRector` — converts Laravel's global helper functions to their equivalent static calls, e.g. `config('app.name')` becomes `Config::get('app.name')`, `collect($items)` becomes `Collection::make($items)` and `now()` becomes `Carbon::now()`.
 
 ## License
 
