@@ -30,12 +30,14 @@ composer require --dev fsac/rector-extras "0.1.3"
 Register rules in your `rector.php`:
 
 ```php
+use FullStackAppCo\RectorExtras\Rules\ArtisanExitCodeAssertionRector;
 use FullStackAppCo\RectorExtras\Rules\HelperFunctionToFacadeRector;
 use FullStackAppCo\RectorExtras\Rules\NativeStringFunctionToStrRector;
 use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withRules([
+        ArtisanExitCodeAssertionRector::class,
         HelperFunctionToFacadeRector::class,
         NativeStringFunctionToStrRector::class,
     ]);
@@ -43,6 +45,7 @@ return RectorConfig::configure()
 
 ## Rules
 
+- `ArtisanExitCodeAssertionRector` — converts Artisan test assertions on the generic exit code to the explicit assertion, e.g. `$this->artisan('list')->assertExitCode(0)` becomes `$this->artisan('list')->assertSuccessful()` and `assertExitCode(1)` becomes `assertFailed()`.
 - `HelperFunctionToFacadeRector` — converts Laravel's global helper functions to their equivalent static calls, e.g. `config('app.name')` becomes `Config::get('app.name')`, `collect($items)` becomes `Collection::make($items)` and `now()` becomes `Carbon::now()`.
 - `NativeStringFunctionToStrRector` — converts native PHP string functions to their equivalent `Str` helper methods, e.g. `str_replace($a, $b, $c)` becomes `Str::replace($a, $b, $c)` and `strtolower($s)` becomes `Str::lower($s)`. Only functions whose `Str` counterpart takes the same arguments in the same order are converted; note the `Str` helpers are multibyte-aware where the native functions are not.
 
