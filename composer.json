@@ -29,7 +29,10 @@
   "autoload": {
     "psr-4": {
       "FullStackAppCo\\RectorExtras\\": "src/"
-    }
+    },
+    "exclude-from-classmap": [
+      "/tests/Feature/Fixtures/"
+    ]
   },
   "autoload-dev": {
     "psr-4": {
