@@ -14,7 +14,7 @@ class HelperFunctionToFacadeRectorTest extends AbstractRectorTestCase
 {
     public static function provider(): Iterator
     {
-        return FixtureFileFinder::yieldDirectory(__DIR__.'/../Fixtures');
+        return FixtureFileFinder::yieldDirectory(__DIR__.'/../Fixtures/HelperFunctionToFacade');
     }
 
     public function provideConfigFilePath(): string
