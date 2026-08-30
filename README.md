@@ -31,17 +31,20 @@ Register rules in your `rector.php`:
 
 ```php
 use FullStackAppCo\RectorExtras\Rules\HelperFunctionToFacadeRector;
+use FullStackAppCo\RectorExtras\Rules\NativeStringFunctionToStrRector;
 use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withRules([
         HelperFunctionToFacadeRector::class,
+        NativeStringFunctionToStrRector::class,
     ]);
 ```
 
 ## Rules
 
 - `HelperFunctionToFacadeRector` — converts Laravel's global helper functions to their equivalent static calls, e.g. `config('app.name')` becomes `Config::get('app.name')`, `collect($items)` becomes `Collection::make($items)` and `now()` becomes `Carbon::now()`.
+- `NativeStringFunctionToStrRector` — converts native PHP string functions to their equivalent `Str` helper methods, e.g. `str_replace($a, $b, $c)` becomes `Str::replace($a, $b, $c)` and `strtolower($s)` becomes `Str::lower($s)`. Only functions whose `Str` counterpart takes the same arguments in the same order are converted; note the `Str` helpers are multibyte-aware where the native functions are not.
 
 ## License
 
